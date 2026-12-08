@@ -115,7 +115,7 @@ async function main() {
       "data-recepcion-conteo": (s) => s,
       "data-tienda-intro": (s) => s,
       "data-aviso-venta": (s) => s,
-      // Sin JavaScript todas las secciones quedan desplegadas; app.js deja abierta solo la primera.
+      // Sin JavaScript todas las secciones quedan desplegadas; con app.js empiezan cerradas.
       "data-secciones": (s) => s
         .replace(/class="seccion(?: abierta)?"/g, 'class="seccion abierta"')
         .replace(/aria-expanded="false"/g, 'aria-expanded="true"')

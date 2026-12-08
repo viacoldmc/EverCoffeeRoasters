@@ -1252,7 +1252,6 @@
   pintarSecciones();
   $$("[data-foto]").forEach(pintarFoto);
   $("[data-anio]").textContent = String(new Date().getFullYear());
-  alternarSeccion(T.secciones[0].id, true);
   actualizarContador();
   prepararRevelado();
 
