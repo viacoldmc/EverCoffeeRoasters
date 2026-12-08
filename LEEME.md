@@ -83,7 +83,7 @@ Un enlace fijo no conoce el contenido del carrito. Para cobrar el monto exacto d
 
 ## HTML para buscadores
 
-`index.html` ya trae escrito todo el contenido de la tienda: perfiles, las tres secciones, los cinco cafés con sus precios y las fotografías. Un buscador o un visitante sin JavaScript lo ve completo, con todas las secciones desplegadas. Con JavaScript, `js/app.js` lo vuelve a pintar igual que antes. El HTML también incluye datos estructurados (schema.org) con cada café, su marca y su precio en MXN.
+`index.html` ya trae escrito todo el contenido de la tienda: las tres secciones, los cinco cafés con sus precios y las fotografías. Un buscador o un visitante sin JavaScript lo ve completo, con todas las secciones desplegadas. Con JavaScript, `js/app.js` lo vuelve a pintar igual que antes. El HTML también incluye datos estructurados (schema.org) con cada café, su marca y su precio en MXN.
 
 Ese contenido se genera con Chrome o Edge sin ventana. Hay que repetirlo cada vez que cambies `data/tienda.js`:
 

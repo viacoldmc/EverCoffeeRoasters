@@ -251,18 +251,6 @@
   }
 
   /* Ajuste tipográfico ------------------------------------------------------------ */
-  function ajustarPerfiles() {
-    var ol = $("[data-perfiles]");
-    if (!ol || !ol.children.length) return;
-    ol.style.setProperty("--fs-perfiles", "100px");
-    var anchoMax = 0;
-    $$(".nombre", ol).forEach(function (n) { anchoMax = Math.max(anchoMax, n.offsetWidth); });
-    var disponible = ol.clientWidth - 2; // margen para el redondeo del tamaño
-    var escritorio = window.innerWidth >= 900;
-    var tope = escritorio ? Math.min(150, window.innerHeight * 0.12) : Math.min(120, window.innerHeight * 0.085);
-    var fs = Math.max(28, Math.min(tope, 100 * disponible / anchoMax));
-    ol.style.setProperty("--fs-perfiles", fs.toFixed(1) + "px");
-  }
   function ajustarIntro() {
     $$(".intro__palabra", $("#intro")).forEach(function (w) {
       w.style.setProperty("--fs", "100px");
@@ -279,14 +267,6 @@
   var cabecera = $("#cabecera");
 
   function pintarRecepcion() {
-    var perfiles = T.secciones.filter(function (s) { return s.tipo === "Perfil de tueste"; });
-    var ol = $("[data-perfiles]");
-    ol.replaceChildren();
-    perfiles.forEach(function (s) {
-      ol.appendChild(h("li", null,
-        h("a", { href: "#seccion-" + s.id, "data-abrir-seccion": s.id },
-          h("span", { class: "linea-mascara" }, h("span", { class: "nombre" }, sello(s), h("span", null, dato(s, "nombre")))))));
-    });
     $("[data-recepcion-conteo]").textContent =
       plural(productos.size, "cafe") + " · " + plural(T.secciones.length, "seccion");
   }
@@ -299,10 +279,6 @@
     $(".recepcion__logo").animate(
       [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }],
       { duration: 900, delay: d, easing: "cubic-bezier(.83,0,.17,1)", fill: "backwards" });
-    $$(".linea-mascara > span", recepcion).forEach(function (s, i) {
-      s.animate([{ transform: "translateY(105%)" }, { transform: "translateY(0)" }],
-        { duration: 950, delay: d + 160 + i * 100, easing: salida, fill: "backwards" });
-    });
     [$(".recepcion__llamado"), $(".recepcion__pie")].forEach(function (el, i) {
       el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(0)" }],
         { duration: 800, delay: d + 520 + i * 140, easing: salida, fill: "backwards" });
@@ -1124,7 +1100,6 @@
     pintarRecepcion();
     pintarSecciones(true);
     $$("[data-foto]").forEach(pintarFoto);
-    ajustarPerfiles();
     actualizarContador();
     if (fichaEl.open && seleccion) pintarFicha(productos.get(seleccion.id));
     if (carritoEl.open) pintarCarrito();
@@ -1160,13 +1135,11 @@
   alternarSeccion(T.secciones[0].id, true);
   actualizarContador();
   prepararRevelado();
-  ajustarPerfiles();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarPerfiles);
 
   var tiempoAjuste;
   window.addEventListener("resize", function () {
     clearTimeout(tiempoAjuste);
-    tiempoAjuste = setTimeout(function () { ajustarPerfiles(); alDesplazar(); }, 120);
+    tiempoAjuste = setTimeout(alDesplazar, 120);
   });
   window.addEventListener("scroll", alDesplazar, { passive: true });
   alDesplazar();

@@ -3,7 +3,7 @@
 //   node herramientas/prerender.mjs        (o: npm run prerender)
 //
 // Abre la página en Chrome o Edge sin ventana, toma el contenido que pinta js/app.js
-// (perfiles, secciones, cafés, precios y fotografías) y lo escribe dentro de index.html.
+// (secciones, cafés, precios y fotografías) y lo escribe dentro de index.html.
 // También actualiza los datos estructurados (schema.org) a partir de data/tienda.js.
 // Vuelve a ejecutarlo cada vez que cambies data/tienda.js. Se puede repetir sin riesgo:
 // js/app.js reconstruye ese contenido al cargar, así que el sitio funciona igual.
@@ -112,7 +112,6 @@ async function main() {
 
     let html = fs.readFileSync(rutaIndex, "utf8");
     const piezas = {
-      "data-perfiles": (s) => s.replace(/(<ol\b[^>]*?)\sstyle="[^"]*"/, "$1"),
       "data-recepcion-conteo": (s) => s,
       "data-tienda-intro": (s) => s,
       "data-aviso-venta": (s) => s,
