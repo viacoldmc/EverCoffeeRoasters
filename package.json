@@ -1,0 +1,13 @@
+{
+  "name": "ecr-tienda",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "servir": "node herramientas/servidor.mjs 4173",
+    "optimizar": "node herramientas/optimizar-fotos.mjs",
+    "prerender": "node herramientas/prerender.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}
