@@ -503,10 +503,127 @@
     $(".seccion__cabeza", sec).setAttribute("aria-expanded", String(abierta));
     $(".seccion__interior", sec).inert = !abierta;
   }
+  /* Telón de sección: al abrir Filtro, Espresso u Omni Roast, una cortina del color de su
+     sello sube con el nombre (como la intro), la sección se abre detrás y la cortina baja
+     para mostrarla. Un clic o Esc/Enter/Espacio la acortan. */
+  var telon = null, telonActivo = false;
+  var EASE_MARCADA = "cubic-bezier(.83,0,.17,1)", EASE_SALIDA = "cubic-bezier(.16,1,.3,1)";
+
+  function crearTelon() {
+    telon = h("div", { class: "telon", "aria-hidden": "true" },
+      h("span", { class: "telon__esquina telon__esquina--a" }, "ECR"),
+      h("span", { class: "telon__esquina telon__esquina--b", "data-telon-tipo": true }),
+      h("span", { class: "telon__esquina telon__esquina--c", "data-telon-conteo": true }),
+      h("span", { class: "telon__sello", "data-telon-sello": true }),
+      h("span", { class: "telon__mascara" }, h("span", { class: "telon__palabra", "data-telon-palabra": true })));
+    document.body.appendChild(telon);
+  }
+  function ajustarTelon(palabra) {
+    palabra.style.setProperty("--fs", "100px");
+    var ancho = palabra.offsetWidth || 1;
+    var fs = Math.min(100 * window.innerWidth * 0.92 / ancho, window.innerHeight * 0.34);
+    palabra.style.setProperty("--fs", fs.toFixed(1) + "px");
+  }
+  // Abre la sección sin la transición del acordeón (queda oculta por el telón) y la lleva arriba.
+  function abrirDetras(sec) {
+    sec.classList.add("al-instante");
+    alternarSeccion(sec.getAttribute("data-seccion"), true);
+    void sec.offsetHeight;
+    sec.classList.remove("al-instante");
+    sec.scrollIntoView({ behavior: "instant", block: "start" });
+  }
+  function revelarContenido(sec, retraso) {
+    var piezas = [$(".seccion__foto", sec), $(".seccion__desc", sec)].concat($$(".cafes > li", sec)).filter(Boolean);
+    piezas.forEach(function (el, i) {
+      el.animate([{ opacity: 0, transform: "translateY(32px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 700, delay: retraso + Math.min(i, 6) * 60, easing: EASE_SALIDA, fill: "backwards" });
+    });
+  }
+
+  async function abrirConTelon(id) {
+    var s = T.secciones.filter(function (x) { return x.id === id; })[0];
+    var sec = $('[data-seccion="' + id + '"]');
+    if (!s || !sec || telonActivo) return;
+    telonActivo = true;
+    if (!telon) crearTelon();
+    var palabra = $("[data-telon-palabra]", telon), marca = $("[data-telon-sello]", telon);
+    palabra.textContent = dato(s, "nombre");
+    $("[data-telon-tipo]", telon).textContent = dato(s, "tipo");
+    $("[data-telon-conteo]", telon).textContent =
+      plural(s.productos.filter(function (p) { return productos.has(p); }).length, "cafe");
+    marca.replaceChildren(sello(s) || "");
+    telon.style.setProperty("--color-seccion", s.color || "#fff");
+    telon.classList.add("activo");
+    ajustarTelon(palabra);
+
+    var ctrl = new AbortController(), senal = ctrl.signal, animaciones = [];
+    function anima(el, cuadros, op) {
+      op.fill = "both";
+      var a = el.animate(cuadros, op);
+      animaciones.push(a);
+      return a.finished.catch(function () {});
+    }
+    function omitir() {
+      if (senal.aborted) return;
+      ctrl.abort();
+      animaciones.forEach(function (a) { a.finish(); });
+    }
+    function tecla(e) {
+      // Mientras el telón cubre la pantalla, el teclado no desplaza la página de fondo.
+      e.preventDefault();
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") omitir();
+    }
+    function quieto(e) { e.preventDefault(); }
+    telon.addEventListener("click", omitir);
+    telon.addEventListener("wheel", quieto, { passive: false });
+    telon.addEventListener("touchmove", quieto, { passive: false });
+    document.addEventListener("keydown", tecla, true);
+
+    try {
+      if (reducido.matches) {
+        // Movimiento reducido: el telón aparece y se desvanece, sin desplazamientos.
+        await anima(telon, [{ opacity: 0, transform: "none" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease" });
+        abrirDetras(sec);
+        if (!senal.aborted) await espera(700, senal);
+        await anima(telon, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "none" }], { duration: 300, easing: "ease" });
+      } else {
+        // 1 · La cortina sube y cubre la pantalla; el nombre entra por su máscara.
+        var cubre = anima(telon, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }],
+          { duration: 560, easing: EASE_MARCADA });
+        var piezas = [
+          anima(palabra, [{ transform: "translateY(112%)" }, { transform: "translateY(0)" }],
+            { duration: 760, delay: 320, easing: EASE_SALIDA }),
+          anima(marca, [{ transform: "rotate(-120deg) scale(.6)", opacity: 0 }, { transform: "rotate(0deg) scale(1)", opacity: 1 }],
+            { duration: 700, delay: 420, easing: EASE_SALIDA })
+        ].concat($$(".telon__esquina", telon).map(function (el, i) {
+          return anima(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 420 + i * 60, easing: "ease" });
+        }));
+        await cubre;
+        abrirDetras(sec);
+        await Promise.all(piezas);
+        if (!senal.aborted) await espera(260, senal);
+        // 2 · La cortina baja por donde entró y descubre la sección ya abierta, de arriba abajo.
+        var breve = senal.aborted;
+        revelarContenido(sec, breve ? 80 : 200);
+        await anima(telon, [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }],
+          { duration: breve ? 420 : 720, easing: EASE_MARCADA });
+      }
+    } finally {
+      telon.classList.remove("activo");
+      animaciones.forEach(function (a) { a.cancel(); });
+      telon.removeEventListener("click", omitir);
+      telon.removeEventListener("wheel", quieto);
+      telon.removeEventListener("touchmove", quieto);
+      document.removeEventListener("keydown", tecla, true);
+      $(".seccion__cabeza", sec).focus({ preventScroll: true });
+      telonActivo = false;
+    }
+  }
+
   function irASeccion(id) {
-    alternarSeccion(id, true);
     var sec = $('[data-seccion="' + id + '"]');
     if (!sec) return;
+    if (!sec.classList.contains("abierta")) { abrirConTelon(id); return; }
     sec.scrollIntoView({ behavior: reducido.matches ? "auto" : "smooth", block: "start" });
     $(".seccion__cabeza", sec).focus({ preventScroll: true });
   }
@@ -1059,7 +1176,10 @@
       if (el.closest("#buscador")) return;
       abrirFicha(el.getAttribute("data-abrir-ficha"));
     } else if (el.matches(".seccion__cabeza")) {
-      alternarSeccion(el.closest("[data-seccion]").getAttribute("data-seccion"));
+      // Abrir lleva el telón; cerrar sigue siendo el pliegue del acordeón.
+      var idSeccion = el.closest("[data-seccion]").getAttribute("data-seccion");
+      if (el.getAttribute("aria-expanded") === "true") alternarSeccion(idSeccion, false);
+      else abrirConTelon(idSeccion);
     } else if (el.matches("[data-abrir-seccion]")) {
       e.preventDefault();
       irASeccion(el.getAttribute("data-abrir-seccion"));

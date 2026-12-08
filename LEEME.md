@@ -53,7 +53,7 @@ El botón **EN / ES**, junto al carrito, cambia toda la página al inglés desde
 
 ### Colores de la etiqueta
 
-Las secciones son las tres categorías del sello de la etiqueta. Cada una muestra un sello con el contorno ondulado y el color de la etiqueta original: Filtro naranja (`#ffbd59`), Espresso azul (`#38b6ff`) y Omni Roast verde (`#00c064`). El sello aparece en la recepción, en el encabezado de cada sección y en la ficha. El color se cambia en `color` de cada sección en `data/tienda.js`. El nombre y la variante de cada café usan el amarillo de la etiqueta (`--amarillo-etiqueta` en `css/ecr.css`). El proceso (lavado, natural, honey) es un dato de cada café, no una sección.
+Las secciones son las tres categorías del sello de la etiqueta. Cada una muestra un sello con el contorno ondulado y el color de la etiqueta original: Filtro naranja (`#ffbd59`), Espresso azul (`#38b6ff`) y Omni Roast verde (`#00c064`). El sello aparece en el encabezado de cada sección, en el telón que se ve al abrirla y en la ficha. El color se cambia en `color` de cada sección en `data/tienda.js`. El nombre y la variante de cada café usan el amarillo de la etiqueta (`--amarillo-etiqueta` en `css/ecr.css`). El proceso (lavado, natural, honey) es un dato de cada café, no una sección.
 
 ### Fotografía oficial de producto
 
@@ -97,6 +97,7 @@ Al publicar en un dominio, agrega en el `<head>` de `index.html` el `<link rel="
 
 - **Intro**: se ve una vez por sesión, se puede omitir con el botón o con Esc, y se simplifica si el sistema pide reducir el movimiento.
 - **Idioma**: el botón EN / ES junto al carrito cambia toda la página; la elección se recuerda en el navegador.
+- **Secciones**: al abrir Filtro, Espresso u Omni Roast, un telón del color de su sello cubre la pantalla con el nombre (como la intro) y baja para mostrar la sección ya abierta, en unos 2 segundos. Un clic, Esc, Enter o Espacio lo acortan; cerrar una sección no lo muestra. Si el sistema pide reducir el movimiento, el telón solo aparece y se desvanece. Está en `abrirConTelon` de `js/app.js` y en `.telon` de `css/ecr.css`.
 - **Fichas**: cada una tiene su propio enlace, `#cafe/<id>`, y se cierran con Esc o con el botón Atrás.
 - **Buscador**: busca en todas las secciones aunque estén cerradas, por nombre, región, productor, proceso, variedad o notas, y no distingue acentos.
 - **Carrito**: se guarda en el navegador (`localStorage`) y se conserva al recargar o al ir al pago.

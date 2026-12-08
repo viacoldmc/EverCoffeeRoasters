@@ -458,6 +458,37 @@ html[lang="en"] .tienda__encabezado .titulo-xl { font-size: clamp(47px, 12.4vw, 
   transition: opacity .35s ease, transform .55s var(--ease-salida);
 }
 .seccion.abierta .seccion__contenido { opacity: 1; transform: none; transition-delay: .08s; }
+/* Al abrir con el telón la sección cambia de estado sin transición: queda oculta detrás */
+.seccion.al-instante .seccion__panel, .seccion.al-instante .seccion__contenido,
+.seccion.al-instante .sello, .seccion.al-instante .seccion__signo::after { transition: none; }
+
+/* Telón de sección: cortina del color del sello con el nombre, al estilo de la intro */
+.telon {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  padding: 0 4vw max(84px, calc(env(safe-area-inset-bottom) + 64px));
+  background: var(--color-seccion, var(--blanco)); color: var(--negro);
+  visibility: hidden; transform: translateY(100%);
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.telon.activo { visibility: visible; will-change: transform; }
+.telon__esquina {
+  position: absolute;
+  font-weight: 700; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+}
+.telon__esquina--a { top: max(18px, env(safe-area-inset-top)); left: 4vw; }
+.telon__esquina--b { top: max(18px, env(safe-area-inset-top)); right: 4vw; }
+.telon__esquina--c { bottom: max(22px, env(safe-area-inset-bottom)); left: 4vw; }
+.telon__sello { display: block; margin-bottom: clamp(16px, 3vh, 32px); }
+.telon__sello .sello { display: block; width: clamp(44px, 8vw, 112px); height: auto; aspect-ratio: 1; }
+.telon .sello path { fill: currentColor; }
+.telon__mascara { display: block; overflow: hidden; padding: .06em 0; }
+.telon__palabra {
+  display: block; white-space: nowrap;
+  font-family: var(--f-display); font-weight: 900; font-stretch: 125%;
+  text-transform: uppercase; line-height: .8; letter-spacing: 0;
+  font-size: var(--fs, 14vw);
+}
 /* Sin JavaScript (HTML pre-generado): todas las secciones quedan desplegadas */
 .no-js .seccion__panel { grid-template-rows: 1fr; }
 .no-js .seccion__contenido { opacity: 1; transform: none; }
